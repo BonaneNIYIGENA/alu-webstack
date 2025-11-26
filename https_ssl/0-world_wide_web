@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Script to display DNS info for domain subdomains
+
+domain=$1
+subdomain=$2
+
+print_record() {
+    # Query the DNS answer section with dig
+    rec_line=$(dig +noall +answer "$1.$domain")
+    if [ -z "$rec_line" ]; then
+        echo "No record found for $1.$domain"
+    else
+        # Extract record type and IP/target from the dig answer
+        record_type=$(echo "$rec_line" | awk '{print $4}')
+        destination=$(echo "$rec_line" | awk '{print $5}')
+        echo "The subdomain $1 is a $record_type record and points to $destination"
+    fi
+}
+
+if [ -z "$domain" ]; then
+    echo "Usage: $0 domain [subdomain]"
+    exit 1
+fi
+
+if [ -z "$subdomain" ]; then
+    print_record "www"
+    print_record "lb-01"
+    print_record "web-01"
+    print_record "web-02"
+else
+    print_record "$subdomain"
+fi
